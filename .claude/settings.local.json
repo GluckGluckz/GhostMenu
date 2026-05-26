@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew tasks *)",
+      "Bash(java -version)",
+      "Read(//usr/lib/jvm/**)",
+      "Bash(JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew build *)"
+    ]
+  }
+}
