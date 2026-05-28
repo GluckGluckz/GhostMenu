@@ -1,0 +1,157 @@
+/*
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
+ *
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
+ *
+ * Ghost Menu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Ghost Menu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
+ */
+package menu.ghost.ghostmenu.features.module.modules.movement
+
+import menu.ghost.ghostmenu.config.types.list.Tagged
+import menu.ghost.ghostmenu.event.events.GameTickEvent
+import menu.ghost.ghostmenu.event.events.PlayerJumpEvent
+import menu.ghost.ghostmenu.event.events.SprintEvent
+import menu.ghost.ghostmenu.event.handler
+import menu.ghost.ghostmenu.features.module.ClientModule
+import menu.ghost.ghostmenu.features.module.ModuleCategories
+import menu.ghost.ghostmenu.features.module.modules.world.scaffold.features.ScaffoldSprintControlFeature
+import menu.ghost.ghostmenu.utils.aiming.RotationManager
+import menu.ghost.ghostmenu.utils.aiming.RotationsValueGroup
+import menu.ghost.ghostmenu.utils.aiming.data.Rotation
+import menu.ghost.ghostmenu.utils.aiming.features.MovementCorrection
+import menu.ghost.ghostmenu.utils.math.fastCos
+import menu.ghost.ghostmenu.utils.math.fastSin
+import menu.ghost.ghostmenu.utils.math.toRadians
+import menu.ghost.ghostmenu.utils.entity.getMovementDirectionOfInput
+import menu.ghost.ghostmenu.utils.entity.isSlowDueToUsingItem
+import menu.ghost.ghostmenu.utils.entity.movementForward
+import menu.ghost.ghostmenu.utils.entity.movementSideways
+import menu.ghost.ghostmenu.utils.kotlin.EventPriorityConvention.CRITICAL_MODIFICATION
+import menu.ghost.ghostmenu.utils.kotlin.Priority
+
+/**
+ * Sprint module
+ *
+ * Sprints automatically.
+ */
+
+object ModuleSprint : ClientModule("Sprint", ModuleCategories.MOVEMENT) {
+
+    private enum class SprintMode(override val tag: String) : Tagged {
+        LEGIT("Legit"),
+        OMNIDIRECTIONAL("Omnidirectional"),
+        OMNIROTATIONAL("Omnirotational"),
+    }
+
+    private val sprintMode by enumChoice("Mode", SprintMode.LEGIT)
+
+    private val ignore by multiEnumChoice<Ignore>("Ignore")
+
+    /**
+     * This is used to stop sprinting when the player is not moving forward
+     * without a velocity fix enabled.
+     */
+    private val stopOn by multiEnumChoice("StopOn", StopOn.entries)
+
+    val shouldSprintOmnidirectional: Boolean
+        get() = running && sprintMode == SprintMode.OMNIDIRECTIONAL ||
+            ScaffoldSprintControlFeature.allowOmnidirectionalSprint
+
+    val shouldIgnoreBlindness
+        get() = running && Ignore.BLINDNESS in ignore
+
+    val shouldIgnoreHunger
+        get() = running && Ignore.HUNGER in ignore
+
+    val shouldIgnoreCollision
+        get() = running && Ignore.COLLISION in ignore
+
+    @Suppress("unused")
+    private val sprintHandler = handler<SprintEvent>(priority = CRITICAL_MODIFICATION) { event ->
+        if (!event.directionalInput.isMoving) {
+            return@handler
+        }
+
+        if (event.source == SprintEvent.Source.MOVEMENT_TICK || event.source == SprintEvent.Source.INPUT) {
+            event.sprint = true
+        }
+    }
+
+    @Suppress("unused")
+    private val sprintPreventionHandler = handler<SprintEvent> { event ->
+        // In this case we want to prevent sprinting on movement tick only,
+        // because otherwise you could guess from the input change that this is automated.
+        if (event.source == SprintEvent.Source.MOVEMENT_TICK && shouldPreventSprint()) {
+            event.sprint = false
+        }
+    }
+
+    @Suppress("unused")
+    private val jumpHandler = handler<PlayerJumpEvent> { event ->
+        if (sprintMode == SprintMode.OMNIDIRECTIONAL && shouldSprintOmnidirectional) {
+            // Allows us to sprint boost in every direction
+            event.yaw = player.getMovementDirectionOfInput()
+        }
+    }
+
+    // DO NOT USE TREE TO MAKE SURE THAT THE ROTATIONS ARE NOT CHANGED
+    private val rotations = RotationsValueGroup(this)
+
+    @Suppress("unused")
+    private val omniRotationalHandler = handler<GameTickEvent> {
+        // Check if omnirotational sprint is enabled
+        if (sprintMode != SprintMode.OMNIROTATIONAL) {
+            return@handler
+        }
+
+        val yaw = player.getMovementDirectionOfInput()
+
+        // todo: unhook pitch - AimPlan needs support for only yaw or pitch operation
+        val rotation = Rotation(yaw, player.xRot)
+
+        RotationManager.setRotationTarget(rotations.toRotationTarget(rotation), Priority.NOT_IMPORTANT,
+            this@ModuleSprint)
+    }
+
+    private fun shouldPreventSprint(): Boolean {
+        if (StopOn.USING_ITEM in stopOn && player.isSlowDueToUsingItem ||
+            StopOn.SNEAKING in stopOn && player.isShiftKeyDown) {
+            return true
+        }
+
+        val deltaYawRad = (player.yRot - (RotationManager.currentRotation ?: return false).yaw).toRadians()
+        val forward = player.input.movementForward
+        val sideways = player.input.movementSideways
+
+        val hasForwardMovement = forward * deltaYawRad.fastCos() + sideways * deltaYawRad.fastSin() > 1.0E-5
+
+        return (if (player.onGround()) StopOn.GROUND in stopOn else StopOn.AIR in stopOn)
+            && !shouldSprintOmnidirectional
+            && RotationManager.activeRotationTarget?.movementCorrection == MovementCorrection.OFF
+            && !hasForwardMovement
+    }
+
+    private enum class Ignore(override val tag: String) : Tagged {
+        BLINDNESS("Blindness"),
+        HUNGER("Hunger"),
+        COLLISION("Collision"),
+    }
+
+    private enum class StopOn(override val tag: String) : Tagged {
+        GROUND("Ground"),
+        AIR("Air"),
+        SNEAKING("Sneaking"),
+        USING_ITEM("UsingItem"),
+    }
+}

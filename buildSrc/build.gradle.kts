@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "net.ccbluex"
+group = "menu.ghost"
 
 repositories {
     mavenCentral()

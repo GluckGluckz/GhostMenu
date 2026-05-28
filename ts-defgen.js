@@ -1,41 +1,41 @@
 /*
- * This file is part of LiquidBounce (https://github.com/CCBlueX/LiquidBounce)
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
  *
- * Copyright (c) 2015 - 2025 CCBlueX
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
  *
- * LiquidBounce is free software: you can redistribute it and/or modify
+ * Ghost Menu is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * LiquidBounce is distributed in the hope that it will be useful,
+ * Ghost Menu is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
  */
 
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const URLClassLoader_1 = require("@ccbluex/liquidbounce-script-api/java/net/URLClassLoader");
-const File_1 = require("@ccbluex/liquidbounce-script-api/java/io/File");
-const Thread_1 = require("@ccbluex/liquidbounce-script-api/java/lang/Thread");
-const Paths_1 = require("@ccbluex/liquidbounce-script-api/java/nio/file/Paths");
+const URLClassLoader_1 = require("@ghost/ghostmenu-script-api/java/net/URLClassLoader");
+const File_1 = require("@ghost/ghostmenu-script-api/java/io/File");
+const Thread_1 = require("@ghost/ghostmenu-script-api/java/lang/Thread");
+const Paths_1 = require("@ghost/ghostmenu-script-api/java/nio/file/Paths");
 // @ts-expect-error
-const HashMap_1 = require("@ccbluex/liquidbounce-script-api/java/util/HashMap");
+const HashMap_1 = require("@ghost/ghostmenu-script-api/java/util/HashMap");
 // @ts-expect-error
-const ArrayList_1 = require("@ccbluex/liquidbounce-script-api/java/util/ArrayList");
-const JvmClassMappingKt_1 = require("@ccbluex/liquidbounce-script-api/kotlin/jvm/JvmClassMappingKt");
-const Class_1 = require("@ccbluex/liquidbounce-script-api/java/lang/Class");
-const EventKt_1 = require("@ccbluex/liquidbounce-script-api/net/ccbluex/liquidbounce/event/EventKt");
-const ClassPath_1 = require("@ccbluex/liquidbounce-script-api/com/google/common/reflect/ClassPath");
-const ScriptManager_1 = require("@ccbluex/liquidbounce-script-api/net/ccbluex/liquidbounce/script/ScriptManager");
-const LiquidBounce_1 = require("@ccbluex/liquidbounce-script-api/net/ccbluex/liquidbounce/LiquidBounce");
-const LocalDate_1 = require("@ccbluex/liquidbounce-script-api/java/time/LocalDate");
-const DateTimeFormatter_1 = require("@ccbluex/liquidbounce-script-api/java/time/format/DateTimeFormatter");
-const inDev = LiquidBounce_1.LiquidBounce.IN_DEVELOPMENT;
+const ArrayList_1 = require("@ghost/ghostmenu-script-api/java/util/ArrayList");
+const JvmClassMappingKt_1 = require("@ghost/ghostmenu-script-api/kotlin/jvm/JvmClassMappingKt");
+const Class_1 = require("@ghost/ghostmenu-script-api/java/lang/Class");
+const EventKt_1 = require("@ghost/ghostmenu-script-api/menu/ghost/ghostmenu/event/EventKt");
+const ClassPath_1 = require("@ghost/ghostmenu-script-api/com/google/common/reflect/ClassPath");
+const ScriptManager_1 = require("@ghost/ghostmenu-script-api/menu/ghost/ghostmenu/script/ScriptManager");
+const GhostMenu_1 = require("@ghost/ghostmenu-script-api/menu/ghost/ghostmenu/GhostMenu");
+const LocalDate_1 = require("@ghost/ghostmenu-script-api/java/time/LocalDate");
+const DateTimeFormatter_1 = require("@ghost/ghostmenu-script-api/java/time/format/DateTimeFormatter");
+const inDev = GhostMenu_1.GhostMenu.IN_DEVELOPMENT;
 // @ts-expect-error
 const globalEntries = Object.entries(globalThis);
 // Function to create a URLClassLoader from a JAR path
@@ -87,7 +87,7 @@ const j2kSafe = it => {
 const script = registerScript.apply({
     name: "ts-defgen",
     version: "1.0.0",
-    authors: ["commandblock2", "CCBlueX"],
+    authors: ["commandblock2", "ghost-menu"],
 });
 function generate(path, packageName) {
     try {
@@ -141,7 +141,7 @@ function generate(path, packageName) {
         const kotlinClasses = javaClasses
             .concat([
                 // Using the imported class from @embedded
-                ReflectionUtil.classByName("net.ccbluex.liquidbounce.script.bindings.features.ScriptModule")
+                ReflectionUtil.classByName("menu.ghost.ghostmenu.script.bindings.features.ScriptModule")
             ])
             .map(it => j2kSafe(it))
             .concat(eventEntries.map(it => it[1]))
@@ -156,7 +156,7 @@ function generate(path, packageName) {
         const formatter = DateTimeFormatter_1.DateTimeFormatter.ofPattern('y.M.d');
         Client.displayChatMessage("writing types");
         // @ts-expect-error
-        const npmPack = new NPMGen(generated, packageName, `${inDev ? today.format(formatter) : LiquidBounce_1.LiquidBounce.INSTANCE.clientVersion}+${LiquidBounce_1.LiquidBounce.INSTANCE.clientBranch}.${LiquidBounce_1.LiquidBounce.INSTANCE.clientCommit}`,
+        const npmPack = new NPMGen(generated, packageName, `${inDev ? today.format(formatter) : GhostMenu_1.GhostMenu.INSTANCE.clientVersion}+${GhostMenu_1.GhostMenu.INSTANCE.clientBranch}.${GhostMenu_1.GhostMenu.INSTANCE.clientCommit}`,
             // extraFiles - add the ambient and augmentations files
             `"augmentations/**/*.d.ts", "ambient/ambient.d.ts"`,
             // extraTypesVersion - add the augmentations and ambient paths
@@ -244,7 +244,7 @@ ${importsForScriptEventPatch}
 import type { Unit } from '../types/kotlin/Unit';
 
 // Augment ScriptModule with specific event handler overloads
-declare module '../types/net/ccbluex/liquidbounce/script/bindings/features/ScriptModule' {
+declare module '../types/menu/ghost/ghostmenu/script/bindings/features/ScriptModule' {
     interface ScriptModule {
         on(eventName: "enable" | "disable", handler: () => void): Unit;
 
@@ -269,7 +269,7 @@ declare module '../types/net/ccbluex/liquidbounce/script/bindings/features/Scrip
         throw e;
     }
 }
-const packageName = "@ccbluex/liquidbounce-script-api";
+const packageName = "@ghost/ghostmenu-script-api";
 const path = ScriptManager_1.ScriptManager.INSTANCE.root.path;
 // @ts-expect-error
 if (Java.type("java.lang.System").getenv("SCRIPT_TYPEGEN_BUILD")) {

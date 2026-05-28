@@ -1,5 +1,5 @@
 <script lang="ts">
-    import LiquidBounceLogo from "../../../../components/LiquidBounceLogo.svelte";
+    import GhostMenuLogo from "../../../../components/GhostMenuLogo.svelte";
 
     const idBase = `lb-logo-${Math.random().toString(36).slice(2, 9)}`;
     const bannerGradientId = `${idBase}-banner`;
@@ -9,7 +9,7 @@
 </script>
 
 <div class="animated-logo">
-    <LiquidBounceLogo
+    <GhostMenuLogo
         width="261.263px"
         height="98px"
         badgeFill={`url(#${bannerGradientId})`}
@@ -47,13 +47,13 @@
                 />
             </linearGradient>
         </svelte:fragment>
-    </LiquidBounceLogo>
+    </GhostMenuLogo>
 
     <div class="divider"></div>
 
     <div class="message">
         <div>Thank you for <span>{anniversary} Years</span></div>
-        <div>of LiquidBounce!</div>
+        <div>of Ghost Menu!</div>
     </div>
 </div>
 

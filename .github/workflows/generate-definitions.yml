@@ -5,6 +5,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,21 +27,21 @@ jobs:
 
       - name: Download ts-generator
         run: |
-          mkdir -p run/LiquidBounce/scripts
-          LATEST_RELEASE_URL=$(curl -s https://api.github.com/repos/CCBlueX/ts-generator/releases/latest | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
-          curl -L $LATEST_RELEASE_URL -o run/LiquidBounce/scripts/ts-generator.zip
-          unzip run/LiquidBounce/scripts/ts-generator.zip -d run/LiquidBounce/scripts/
+          mkdir -p run/GhostMenu/scripts
+          LATEST_RELEASE_URL=$(curl -s https://api.github.com/repos/GluckGluckz/ts-generator/releases/latest | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
+          curl -L $LATEST_RELEASE_URL -o run/GhostMenu/scripts/ts-generator.zip
+          unzip run/GhostMenu/scripts/ts-generator.zip -d run/GhostMenu/scripts/
           # Look specifically for the main jar file (excluding source jars)
-          find run/LiquidBounce/scripts/ -name "*.jar" -not -name "*-sources.jar" -not -name "*-src.jar" -exec mv {} run/LiquidBounce/scripts/ts-generator.jar \; || echo "Main JAR file not found in the zip, check contents"
+          find run/GhostMenu/scripts/ -name "*.jar" -not -name "*-sources.jar" -not -name "*-src.jar" -exec mv {} run/GhostMenu/scripts/ts-generator.jar \; || echo "Main JAR file not found in the zip, check contents"
 
-      - name: Copy ts-defgen.js to LiquidBounce scripts
+      - name: Copy ts-defgen.js to Ghost Menu scripts
         run: |
-          cp ts-defgen.js run/LiquidBounce/scripts/
+          cp ts-defgen.js run/GhostMenu/scripts/
 
       - name: Install Xvfb
         run: sudo apt-get install -y xvfb
 
-      - name: Run LiquidBounce with Gradle
+      - name: Run Ghost Menu with Gradle
         env:
           SCRIPT_TYPEGEN_BUILD: "true"  # Set the CI_BUILD flag to auto-execute ts-defgen
           LB_BROWSER_SKIP: "true"
@@ -50,12 +53,12 @@ jobs:
       - name: Upload TypeScript Definitions
         uses: actions/upload-artifact@v4
         with:
-          name: 'liquidbounce-script-api'
-          path: run/LiquidBounce/scripts/@ccbluex/liquidbounce-script-api/
+          name: 'ghostmenu-script-api'
+          path: run/GhostMenu/scripts/@ghost/ghostmenu-script-api/
 
       - name: Publish to NPM
         uses: JS-DevTools/npm-publish@v3
         with:
           token: ${{ secrets.NPM_TOKEN }}
-          package: run/LiquidBounce/scripts/@ccbluex/liquidbounce-script-api/package.json
+          package: run/GhostMenu/scripts/@ghost/ghostmenu-script-api/package.json
           access: public

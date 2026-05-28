@@ -7,11 +7,11 @@ body:
     attributes:
       value: |
         🧐 **Guidelines:**
-        
+
         - Write a descriptive title for your issue. Avoid generic or vague titles such as "Something's not working" or "A couple of problems".
         - Keep your issue focused on one single problem. If you have multiple bug reports, please create separate issues for each of them.
         - Provide as much context as possible in the details section. Include screenshots, screen recordings, links, references, or anything else you may consider relevant.
-        
+
         ⚠️ **Warning:**
         - Issues without a concrete description will be closed.
         - Meaningless spam issues will be locked.
@@ -25,29 +25,18 @@ body:
         - label: I have reproduced this on the latest development build.
           required: true
 
-  - type: dropdown
-    attributes:
-      label: LiquidBounce Branch
-      description: Which edition of LiquidBounce does this bug affect?
-      options:
-        - Nextgen
-        - Legacy
-        - Both
-    validations:
-      required: true
-
   - type: input
     attributes:
-      label: LiquidBounce Build/Version
-      description: Which version of LiquidBounce does this bug affect?
-      placeholder: e.g. 0.36.0
+      label: Ghost Menu Version
+      description: Which version of Ghost Menu does this bug affect?
+      placeholder: e.g. 0.38.1
     validations:
       required: true
 
   - type: dropdown
     attributes:
       label: Operating System
-      description: On which OS is LiquidBounce running?
+      description: On which OS is Ghost Menu running?
       multiple: true
       options:
         - macOS

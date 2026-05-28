@@ -65,10 +65,10 @@ jobs:
       #     prerelease: true
       #     name: "Build Release ${{ steps.version_tag.outputs.version }}"
       #
-      # - name: Upload to LiquidBounce Marketplace
+      # - name: Upload to Ghost Menu Marketplace
       #   run: |
       #     curl -X POST \
-      #       "https://api.liquidbounce.net/api/v3/marketplace/${{ env.MARKETPLACE_ITEM_ID }}/revisions" \
+      #       "https://api.ghost.menu/api/v3/marketplace/${{ env.MARKETPLACE_ITEM_ID }}/revisions" \
       #       -H "Authorization: Bearer ${{ secrets.API_TOKEN }}" \
       #       -F "file=@${{ env.ZIP_NAME }}.zip" \
       #       -F "version=${{ steps.version_tag.outputs.version }}" \

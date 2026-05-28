@@ -1,0 +1,198 @@
+/*
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
+ *
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
+ *
+ * Ghost Menu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Ghost Menu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
+ */
+package menu.ghost.ghostmenu.features.module.modules.player
+
+import menu.ghost.ghostmenu.config.types.group.Mode
+import menu.ghost.ghostmenu.config.types.group.ModeValueGroup
+import menu.ghost.ghostmenu.config.types.list.Tagged
+import menu.ghost.ghostmenu.event.events.GameTickEvent
+import menu.ghost.ghostmenu.event.events.MovementInputEvent
+import menu.ghost.ghostmenu.event.handler
+import menu.ghost.ghostmenu.event.tickHandler
+import menu.ghost.ghostmenu.event.waitTicks
+import menu.ghost.ghostmenu.features.module.ClientModule
+import menu.ghost.ghostmenu.features.module.ModuleCategories
+import menu.ghost.ghostmenu.features.module.modules.player.ModuleFastUse.Immediate.speed
+import menu.ghost.ghostmenu.utils.network.MovePacketType
+import menu.ghost.ghostmenu.utils.client.Timer
+import menu.ghost.ghostmenu.utils.entity.moving
+import menu.ghost.ghostmenu.utils.entity.opposite
+import menu.ghost.ghostmenu.utils.item.isConsumable
+import menu.ghost.ghostmenu.utils.kotlin.EventPriorityConvention.CRITICAL_MODIFICATION
+import menu.ghost.ghostmenu.utils.kotlin.Priority
+import menu.ghost.ghostmenu.utils.movement.DirectionalInput
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.inventory.ContainerInput
+import net.minecraft.world.item.Items
+
+/**
+ * FastUse module
+ *
+ * Allows you to use items faster on legacy servers.
+ */
+
+object ModuleFastUse : ClientModule("FastUse", ModuleCategories.PLAYER, aliases = listOf("FastEat")) {
+
+    private val modes = choices("Mode", Immediate, arrayOf(Immediate, ItemUseTime, Crossbow)).apply { tagBy(this) }
+
+    private val conditions by multiEnumChoice("Conditions", UseConditions.NOT_IN_THE_AIR)
+    private val stopInput by boolean("StopInput", false)
+
+    /**
+     * The move packet type to send.
+     *
+     * @see MovePacketType
+     * @see ServerboundMovePlayerPacket
+     *
+     * [MovePacketType.FULL] is the most likely to bypass, since vanilla 1.17+ clients
+     * typically send those when using items. Most anticheats have excluded 1.17+ clients
+     * from timer checks.
+     *
+     * AntiCheat: Grim (Tested 2.5.34), Vulcan, Vanilla
+     * Tested on: eu.loyisa.cn, anticheat-test.com
+     * Usable Client version: 1.17-1.20.4
+     * Usable Server version: >=1.8.9
+     * A: Legacy servers depend on the clientside tickrate to calculate eating speed.
+     * Grim exemption: https://github.com/GrimAnticheat/Grim/blob/9660021d024a54634605fbcdf7ce1d631b442da1/src/main/java/ac/grim/grimac/checks/impl/movement/TimerCheck.java#L99
+     */
+    private val packetType by enumChoice("PacketType", MovePacketType.FULL)
+
+    val accelerateNow: Boolean
+        get() = if (conditions.any { it.meetsConditions() }) {
+            false
+        } else {
+            player.isUsingItem && player.useItem.isConsumable
+        }
+
+    @Suppress("unused")
+    private val movementInputHandler = handler<MovementInputEvent>(priority = CRITICAL_MODIFICATION) { event ->
+        if (mc.options.keyUse.isDown && stopInput) {
+            event.directionalInput = DirectionalInput.NONE
+        }
+    }
+
+    private object Immediate : Mode("Immediate") {
+
+        override val parent: ModeValueGroup<Mode>
+            get() = modes
+
+        val delay by int("Delay", 0, 0..10, "ticks")
+        val timer by float("Timer", 1f, 0.1f..5f)
+
+        /**
+         * This is the amount of times the packet is sent per tick.
+         *
+         * Having [speed] as 20 means that the server will simulate eating process 20 times each tick.
+         */
+        val speed by int("Speed", 20, 1..35, "packets")
+
+        @Suppress("unused")
+        val repeatable = tickHandler {
+            if (accelerateNow) {
+                Timer.requestTimerSpeed(
+                    timer, Priority.IMPORTANT_FOR_USAGE_1, ModuleFastUse,
+                    resetAfterTicks = 1 + delay
+                )
+
+                waitTicks(delay)
+                repeat(speed) {
+                    network.send(packetType.generatePacket())
+                }
+                player.releaseUsingItem()
+            }
+        }
+
+    }
+
+    private object ItemUseTime : Mode("ItemUseTime") {
+
+        override val parent: ModeValueGroup<Mode>
+            get() = modes
+
+        val consumeTime by int("ConsumeTime", 15, 0..20)
+        val speed by int("Speed", 20, 1..35, "packets")
+
+        @Suppress("unused")
+        val repeatable = tickHandler {
+            if (accelerateNow && player.ticksUsingItem >= consumeTime) {
+                repeat(speed) {
+                    network.send(packetType.generatePacket())
+                }
+
+                player.releaseUsingItem()
+            }
+        }
+
+    }
+
+    private object Crossbow : Mode("Crossbow") {
+        override val parent: ModeValueGroup<Mode>
+            get() = modes
+
+        private val tickCooldown by int("TickCooldown", 1, 1..20)
+
+        @Suppress("unused")
+        val tickHandler = handler<GameTickEvent> {
+            if (player.isUsingItem && player.activeItem.`is`(Items.CROSSBOW) && player.tickCount % tickCooldown == 0) {
+                val hand = player.usedItemHand
+                val containerId = player.inventoryMenu.containerId
+                val slot = player.inventory.selectedSlot + Inventory.INVENTORY_SIZE
+
+                interaction.handleContainerInput(
+                    containerId,
+                    slot,
+                    Inventory.SLOT_OFFHAND,
+                    ContainerInput.SWAP,
+                    player
+                )
+
+                interaction.useItem(player, hand.opposite)
+
+                interaction.handleContainerInput(
+                    containerId,
+                    slot,
+                    Inventory.SLOT_OFFHAND,
+                    ContainerInput.SWAP,
+                    player
+                )
+
+                interaction.useItem(player, hand)
+            }
+        }
+    }
+
+    @Suppress("unused")
+    private enum class UseConditions(
+        override val tag: String,
+        val meetsConditions: () -> Boolean
+    ) : Tagged {
+        NOT_IN_THE_AIR("NotInTheAir", {
+            !player.onGround()
+        }),
+        NOT_DURING_MOVE("NotDuringMove", {
+            player.moving
+        }),
+        NOT_DURING_REGENERATION("NotDuringRegeneration", {
+            player.hasEffect(MobEffects.REGENERATION)
+        })
+    }
+}

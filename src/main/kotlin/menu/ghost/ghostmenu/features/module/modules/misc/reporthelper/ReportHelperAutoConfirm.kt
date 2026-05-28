@@ -1,0 +1,125 @@
+/*
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
+ *
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
+ *
+ * Ghost Menu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Ghost Menu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package menu.ghost.ghostmenu.features.module.modules.misc.reporthelper
+
+import menu.ghost.ghostmenu.config.types.group.ModeValueGroup
+import menu.ghost.ghostmenu.config.types.group.ToggleableValueGroup
+import menu.ghost.ghostmenu.event.events.ScreenEvent
+import menu.ghost.ghostmenu.event.sequenceHandler
+import menu.ghost.ghostmenu.event.tickConditional
+import menu.ghost.ghostmenu.utils.inventory.getSlotsInContainer
+import menu.ghost.ghostmenu.utils.inventory.syncId
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.world.inventory.ContainerInput
+import net.minecraft.world.item.Items
+
+internal object ReportHelperAutoConfirm : ToggleableValueGroup(ModuleReportHelper, "AutoConfirm", false) {
+
+    private val mode = choices("Mode", 0) {
+        arrayOf(Hypixel, Heypixel)
+    }
+
+    private sealed class Mode(name: String) : menu.ghost.ghostmenu.config.types.group.Mode(name) {
+        final override val parent: ModeValueGroup<*>
+            get() = mode
+
+        protected abstract fun onScreenUpdated(screen: AbstractContainerScreen<*>)
+
+        init {
+            sequenceHandler<ScreenEvent> { event ->
+                val screen = event.screen
+                if (screen !is AbstractContainerScreen<*>) {
+                    return@sequenceHandler
+                }
+
+                // Wait for screen update
+                if (tickConditional(5) { mc.screen === screen }) {
+                    return@sequenceHandler
+                }
+
+                onScreenUpdated(screen)
+            }
+        }
+    }
+
+    /**
+     * Type: Confirm Screen (9x3)
+     * Pattern:
+     * - 9x air
+     * - 2x air / yes / air / player head / air / no / 2x air
+     * - 9x air
+     */
+    private object Hypixel : Mode("Hypixel") {
+        private val emptyIndices = intArrayOf(
+            0, 1, 2, 3, 4, 5, 6, 7, 8,
+            9, 10, 12, 14, 16, 17,
+            18, 19, 20, 21, 22, 23, 24, 25, 26
+        )
+
+        override fun onScreenUpdated(screen: AbstractContainerScreen<*>) {
+            val slots = screen.getSlotsInContainer()
+            if (slots.size != 27 || emptyIndices.any { !slots[it].itemStack.isEmpty }) {
+                return
+            }
+
+            if (!slots[11].itemStack.`is`(Items.GREEN_TERRACOTTA) ||
+                !slots[13].itemStack.`is`(Items.PLAYER_HEAD) ||
+                !slots[15].itemStack.`is`(Items.RED_TERRACOTTA)) {
+                return
+            }
+
+            interaction.handleContainerInput(
+                screen.syncId,
+                11,
+                0,
+                ContainerInput.PICKUP,
+                player,
+            )
+
+            player.clientSideCloseContainer()
+        }
+    }
+
+    /**
+     * Type: Selection Screen (9x1)
+     * Pattern:
+     * DiamondSword = report as hack
+     */
+    private object Heypixel : Mode("Heypixel") {
+        override fun onScreenUpdated(screen: AbstractContainerScreen<*>) {
+            val slots = screen.getSlotsInContainer()
+            if (slots.size != 9) {
+                return
+            }
+
+            val diamondSwordId = slots.firstOrNull { it.itemStack.`is`(Items.DIAMOND_SWORD) } ?: return
+
+            interaction.handleContainerInput(
+                screen.syncId,
+                diamondSwordId.slotInContainer,
+                0,
+                ContainerInput.PICKUP,
+                player,
+            )
+
+            player.clientSideCloseContainer()
+        }
+    }
+}

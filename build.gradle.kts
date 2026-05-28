@@ -1,20 +1,20 @@
 /*
- * This file is part of LiquidBounce (https://github.com/CCBlueX/LiquidBounce)
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
  *
- * Copyright (c) 2015 - 2025 CCBlueX
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
  *
- * LiquidBounce is free software: you can redistribute it and/or modify
+ * Ghost Menu is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * LiquidBounce is distributed in the hope that it will be useful,
+ * Ghost Menu is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
  */
 
 import com.github.gradle.node.npm.task.NpmTask
@@ -48,11 +48,11 @@ allprojects {
         mavenCentral()
         mavenLocal()
         maven {
-            name = "CCBlueX Releases"
+            name = "GhostMenu-deps Releases"
             url = uri("https://maven.ccbluex.net/releases")
         }
         maven {
-            name = "CCBlueX Snapshots"
+            name = "GhostMenu-deps Snapshots"
             url = uri("https://maven.ccbluex.net/snapshots")
         }
         maven {
@@ -90,7 +90,7 @@ allprojects {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/liquidbounce.accesswidener")
+    accessWidenerPath = file("src/main/resources/ghostmenu.accesswidener")
 }
 
 dependencies {
@@ -188,7 +188,7 @@ tasks.processResources {
             logger.lifecycle("Skipping contributor fetch outside GitHub CI")
             "[]"
         } else {
-            val contributors = getContributors("CCBlueX", "LiquidBounce")
+            val contributors = getContributors("GluckGluckz", "GhostMenu")
             logger.lifecycle("Fetched ${contributors.size} contributors on GitHub CI")
             JsonOutput.prettyPrint(JsonOutput.toJson(contributors))
         }
@@ -269,7 +269,7 @@ tasks.register<NodeTask>("bundleTheme") {
     inputs.dir("src-theme/src")
     inputs.dir("src-theme/public")
     inputs.dir("src-theme/dist")
-    outputs.files("src-theme/resources/assets/liquidbounce/themes/liquidbounce.zip")
+    outputs.files("src-theme/resources/resources/ghostmenu/themes/ghostmenu.zip")
 }
 
 sourceSets {
@@ -327,7 +327,7 @@ tasks.register<CompareJsonKeysTask>("verifyI18nJsonKeys") {
     group = "verification"
     description = "Compare i18n JSON files with $baselineFileName as the baseline and report missing keys."
 
-    val languageFolder = file("src/main/resources/resources/liquidbounce/lang")
+    val languageFolder = file("src/main/resources/resources/ghostmenu/lang")
     baselineFile.set(languageFolder.resolve(baselineFileName))
     files.from(languageFolder.listFilesOrdered { it.extension.equals("json", ignoreCase = true) })
     consoleOutputCount.set(5)
@@ -335,10 +335,10 @@ tasks.register<CompareJsonKeysTask>("verifyI18nJsonKeys") {
 
 tasks.register<JavaExec>("liquidInstruction") {
     group = "other"
-    description = "Run LiquidInstruction class."
+    description = "Run GhostMenuInstruction class."
 
     classpath = sourceSets.main.get().runtimeClasspath
-    mainClass.set("net.ccbluex.liquidbounce.LiquidInstruction")
+    mainClass.set("menu.ghost.ghostmenu.GhostMenuInstruction")
 }
 
 java {
@@ -371,7 +371,7 @@ tasks.jar {
     inputs.property("maven_group", mavenGroup)
 
     manifest {
-        attributes["Main-Class"] = "net.ccbluex.liquidbounce.LiquidInstruction"
+        attributes["Main-Class"] = "menu.ghost.ghostmenu.GhostMenuInstruction"
         attributes["Implementation-Title"] = archivesBaseName.get()
         attributes["Implementation-Version"] = modVersion.get()
         attributes["Implementation-Vendor"] = mavenGroup.get()

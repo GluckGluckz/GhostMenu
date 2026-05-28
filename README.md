@@ -1,21 +1,19 @@
 <div align="center">
-<p>
-    <img width="200" src="https://raw.githubusercontent.com/CCBlueX/LiquidCloud/master/LiquidBounce/liquidbounceLogo.svg">
-</p>
 
-[Website](https://liquidbounce.net) |
-[Forum](https://forums.ccbluex.net) |
-[Discord](https://liquidbounce.net/discord) |
-[YouTube](https://youtube.com/CCBlueX) |
-[X](https://x.com/CCBlueX)
+# Ghost Menu
+
+[Website](https://ghost.menu) |
+[Discord](https://ghost.menu/discord) |
+[GitHub](https://github.com/GluckGluckz/GhostMenu)
+
 </div>
 
-LiquidBounce is a free and open-source mixin-based injection hacked client using the Fabric API for Minecraft.
+Ghost Menu is a free and open-source mixin-based injection hacked client using the Fabric API for Minecraft.
 
 ## Issues
 
 If you notice any bugs or missing features, you can let us know by opening an
-issue [here](https://github.com/CCBlueX/LiquidBounce/issues).
+issue [here](https://github.com/GluckGluckz/GhostMenu/issues).
 
 ## License
 
@@ -42,12 +40,12 @@ nor legally binding.
 
 ## Setting up a Workspace
 
-LiquidBounce uses Gradle; to make sure that it is installed properly, you can
+Ghost Menu uses Gradle; to make sure that it is installed properly, you can
 check [Gradle's website](https://gradle.org/install/). It also requires [Node.js](https://nodejs.org) to be installed for
-our [theme](https://github.com/CCBlueX/LiquidBounce/tree/nextgen/src-theme).
+the [theme](https://github.com/GluckGluckz/GhostMenu/tree/master/src-theme).
 
-1. Clone the repository using `git clone --recurse-submodules https://github.com/CCBlueX/LiquidBounce`.
-2. CD into the local repository. (`cd LiquidBounce`)
+1. Clone the repository using `git clone --recurse-submodules https://github.com/GluckGluckz/GhostMenu`.
+2. CD into the local repository. (`cd GhostMenu`)
 3. Run `./gradlew genSources` for better development experience (Optional).
 4. Open the folder as a Gradle project in your preferred IDE.
 5. Run the client. (`./gradlew runClient`)
@@ -56,24 +54,11 @@ our [theme](https://github.com/CCBlueX/LiquidBounce/tree/nextgen/src-theme).
 
 ### Mixins
 
-Mixins can be used to modify classes at runtime before they are loaded. LiquidBounce uses it to inject its code into the
+Mixins can be used to modify classes at runtime before they are loaded. Ghost Menu uses it to inject its code into the
 Minecraft client. This way, none of Mojang's copyrighted code is shipped. If you want to learn more about it, check out
 its [Documentation](https://docs.spongepowered.org/5.1.0/en/plugin/internals/mixins.html).
 
 ## Contributing
 
-We appreciate contributions. So if you want to support us, feel free to make changes to LiquidBounce's source code and
+We appreciate contributions. So if you want to support us, feel free to make changes to Ghost Menu's source code and
 submit a pull request.
-
-## Stats
-
-![Alt](https://repobeats.axiom.co/api/embed/ad3a9161793c4dfe50934cd4442d25dc3ca93128.svg "Repobeats analytics image")
-
-## Imprint
-
-**CCBlueX**  
-Vahrenwalder Str. 269A
-30179 Hanover
-Germany
-
-**Owner and responsible for the content:** Marco Beyer

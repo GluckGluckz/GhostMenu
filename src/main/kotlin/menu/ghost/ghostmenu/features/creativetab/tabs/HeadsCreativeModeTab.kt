@@ -1,0 +1,119 @@
+/*
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
+ *
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
+ *
+ * Ghost Menu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Ghost Menu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
+ */
+package menu.ghost.ghostmenu.features.creativetab.tabs
+
+import com.google.common.collect.ImmutableMultimap
+import com.mojang.authlib.GameProfile
+import com.mojang.authlib.properties.Property
+import com.mojang.authlib.properties.PropertyMap
+import menu.ghost.ghostmenu.api.core.HttpClient
+import menu.ghost.ghostmenu.api.core.HttpMethod
+import menu.ghost.ghostmenu.api.core.ioScope
+import menu.ghost.ghostmenu.api.core.parse
+import menu.ghost.ghostmenu.api.core.retrying
+import menu.ghost.ghostmenu.features.creativetab.CustomCreativeModeTab
+import menu.ghost.ghostmenu.render.engine.type.Color4b
+import menu.ghost.ghostmenu.utils.text.asPlainText
+import menu.ghost.ghostmenu.utils.client.logger
+import net.minecraft.ChatFormatting
+import net.minecraft.core.component.DataComponentPatch
+import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.network.chat.Style
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.component.ItemLore
+import net.minecraft.world.item.component.ResolvableProfile
+import java.util.UUID
+import kotlin.time.Duration.Companion.seconds
+
+data class Head(val name: String, val uuid: UUID, val value: String) {
+
+    fun asItemStack(): ItemStack {
+        val builder = DataComponentPatch.builder()
+
+        builder.set(DataComponents.CUSTOM_NAME, name.asPlainText(CUSTOM_NAME_STYLE))
+        builder.set(
+            DataComponents.LORE,
+            ItemLore(
+                listOf(
+                    "UUID: $uuid".asPlainText(UUID_STYLE),
+                    "ghost.menu".asPlainText(CLIENT_LINK_STYLE),
+                )
+            )
+        )
+
+        val profile = GameProfile(
+            uuid,
+            name,
+            PropertyMap(
+                ImmutableMultimap.of("textures", Property("textures", value))
+            ),
+        )
+
+        builder.set(
+            DataComponents.PROFILE,
+            ResolvableProfile.createResolved(profile),
+        )
+
+        return ItemStack(BuiltInRegistries.ITEM.wrapAsHolder(Items.PLAYER_HEAD), 1, builder.build())
+    }
+
+
+    companion object {
+        @JvmStatic
+        private val CUSTOM_NAME_STYLE = Style.EMPTY.applyFormats(ChatFormatting.GOLD, ChatFormatting.BOLD)
+
+        @JvmStatic
+        private val UUID_STYLE = Style.EMPTY.applyFormat(ChatFormatting.GRAY)
+
+        @JvmStatic
+        private val CLIENT_LINK_STYLE = Style.EMPTY.withColor(Color4b.GHOST_MENU.argb)
+    }
+}
+
+class HeadsCreativeModeTab : CustomCreativeModeTab(
+    "Heads",
+    icon = { Items.SKELETON_SKULL.defaultInstance },
+    items = { items ->
+        heads.getNow()?.let { heads ->
+            items.acceptAll(heads.distinctBy { it.name }.map(Head::asItemStack))
+        }
+    }
+) {
+    companion object {
+        /**
+         * The API endpoint to fetch heads from which is a public API
+         * and therefore can reliably depend on.
+         */
+        const val HEAD_DB_API = "https://headdb.org/api/category/all"
+
+        val heads = ioScope.retrying(
+            interval = 1.seconds,
+            name = "player-heads",
+            maxRetries = 3,
+        ) {
+            val heads: HashMap<String, Head> = HttpClient.request(HEAD_DB_API, HttpMethod.GET).parse()
+
+            heads.values.also {
+                logger.info("Successfully loaded ${it.size} heads from HeadDB")
+            } as Collection<Head>
+        }
+    }
+}

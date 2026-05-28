@@ -1,11 +1,11 @@
 {
-  "id": "liquidbounce",
-  "name": "LiquidBounce",
+  "id": "ghostmenu",
+  "name": "Ghost Menu",
   "version": "0.1.0",
-  "authors": ["CCBlueX"],
+  "authors": ["ghost.menu"],
   "colors": {
-    "Accent": "#4677ff",
-    "Tint": "#000000"
+    "Accent": "#9d4edd",
+    "Tint": "#0a0010"
   },
   "screens": [
     "clickgui",

@@ -1,0 +1,176 @@
+/*
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
+ *
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
+ *
+ * Ghost Menu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Ghost Menu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
+ */
+package menu.ghost.ghostmenu.features.module.modules.movement.inventorymove
+
+import net.ccbluex.fastutil.fastIterable
+import net.ccbluex.fastutil.referenceBooleanArrayMapOf
+import menu.ghost.ghostmenu.config.types.list.Tagged
+import menu.ghost.ghostmenu.event.events.KeyboardKeyEvent
+import menu.ghost.ghostmenu.event.events.MovementInputEvent
+import menu.ghost.ghostmenu.event.events.PacketEvent
+import menu.ghost.ghostmenu.event.handler
+import menu.ghost.ghostmenu.features.module.ClientModule
+import menu.ghost.ghostmenu.features.module.ModuleCategories
+import menu.ghost.ghostmenu.features.module.modules.movement.inventorymove.features.InventoryMoveBlinkFeature
+import menu.ghost.ghostmenu.features.module.modules.movement.inventorymove.features.InventoryMoveSneakControlFeature
+import menu.ghost.ghostmenu.features.module.modules.movement.inventorymove.features.InventoryMoveSprintControlFeature
+import menu.ghost.ghostmenu.features.module.modules.movement.inventorymove.features.InventoryMoveTimerFeature
+import menu.ghost.ghostmenu.features.module.modules.render.ModuleClickGui
+import menu.ghost.ghostmenu.utils.network.sendCloseInventory
+import menu.ghost.ghostmenu.utils.network.sendPacketSilently
+import menu.ghost.ghostmenu.utils.inventory.InventoryManager
+import menu.ghost.ghostmenu.utils.inventory.isInInventoryScreen
+import menu.ghost.ghostmenu.utils.kotlin.EventPriorityConvention.FINAL_DECISION
+import menu.ghost.ghostmenu.utils.kotlin.EventPriorityConvention.FIRST_PRIORITY
+import menu.ghost.ghostmenu.utils.movement.DirectionalInput
+import menu.ghost.ghostmenu.utils.network.isC2SContainerPacket
+import net.minecraft.client.KeyMapping
+import net.minecraft.client.gui.screens.ChatScreen
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
+import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.network.protocol.Packet
+import net.minecraft.world.entity.player.Input
+import net.minecraft.world.item.CreativeModeTabs
+import org.lwjgl.glfw.GLFW
+
+/**
+ * InventoryMove module
+ *
+ * Allows you to walk while an inventory is opened.
+ */
+
+object ModuleInventoryMove : ClientModule("InventoryMove", ModuleCategories.MOVEMENT) {
+
+    private val behavior by enumChoice("Behavior", Behaviour.NORMAL).also(::tagBy)
+
+    @Suppress("unused")
+    enum class Behaviour(override val tag: String) : Tagged {
+        NORMAL("Normal"),
+        SAFE("Safe"), // disable clicks while moving
+        UNDETECTABLE("Undetectable"), // stop in inventory
+        STOP_ON_ACTION("StopOnAction"), // stop input on inventory action
+    }
+
+    private val passthroughSneak by boolean("PassthroughSneak", false)
+
+    // states of movement keys, using mc.options.<key>.isPressed doesn't work for some reason
+    private val movementKeys =
+        referenceBooleanArrayMapOf(
+            mc.options.keyUp, false,
+            mc.options.keyLeft, false,
+            mc.options.keyDown, false,
+            mc.options.keyRight, false,
+            mc.options.keyJump, false,
+            mc.options.keyShift, false,
+        )
+
+    /**
+     * Restricts user from clicking while moving in inventory.
+     */
+    val doNotAllowClicking
+        get() = behavior === Behaviour.SAFE && movementKeys.fastIterable().any {
+            it.booleanValue && shouldHandleInputs(it.key)
+        }
+
+    init {
+        tree(InventoryMoveSprintControlFeature)
+        tree(InventoryMoveSneakControlFeature)
+        tree(InventoryMoveTimerFeature)
+        tree(InventoryMoveBlinkFeature)
+    }
+
+    fun shouldHandleInputs(keyBinding: KeyMapping): Boolean {
+        val screen = mc.screen ?: return true
+
+        if (!running || screen is ChatScreen || screen.isInCreativeSearchField() || ModuleClickGui.isInSearchBar) {
+            return false
+        }
+
+        if (keyBinding == mc.options.keyShift && !passthroughSneak) {
+            return false
+        }
+
+        // If we are in a handled screen, we should handle the inputs only if the undetectable option is not enabled
+        return behavior === Behaviour.NORMAL || screen !is AbstractContainerScreen<*>
+            || behavior === Behaviour.SAFE && screen is InventoryScreen
+            || behavior === Behaviour.STOP_ON_ACTION
+    }
+
+    private val delayedContainerPackets = mutableListOf<Packet<*>>()
+
+    override fun onDisabled() {
+        delayedContainerPackets.clear()
+        super.onDisabled()
+    }
+
+    @Suppress("unused")
+    private val movementInputHandler = handler<MovementInputEvent>(FINAL_DECISION) {
+        if (delayedContainerPackets.isEmpty() ||
+            behavior !== Behaviour.STOP_ON_ACTION) {
+            return@handler
+        }
+
+        val packetsSnapshot = delayedContainerPackets.toTypedArray()
+        delayedContainerPackets.clear()
+        it.sneak = false
+        it.jump = false
+        it.directionalInput = DirectionalInput.NONE
+        // `schedule` will force the Runnable to be run in next loop
+        mc.schedule { packetsSnapshot.forEach(::sendPacketSilently) }
+    }
+
+    @Suppress("unused")
+    private val packetHandler = handler<PacketEvent>(FIRST_PRIORITY) { event ->
+        if (behavior !== Behaviour.STOP_ON_ACTION) {
+            return@handler
+        }
+
+        val packet = event.packet
+
+        if (packet.isC2SContainerPacket() && player.input.keyPresses != Input.EMPTY) {
+            event.cancelEvent()
+            // Here only be called from render thread because [packet] is c2s
+            delayedContainerPackets += packet
+        }
+    }
+
+    @Suppress("unused")
+    private val keyHandler = handler<KeyboardKeyEvent> { event ->
+        val key = movementKeys.keys.find { it.matches(KeyEvent(event.keyCode, event.scanCode, event.mods)) }
+            ?: return@handler
+        val pressed = shouldHandleInputs(key) && event.action != GLFW.GLFW_RELEASE
+        movementKeys.put(key, pressed)
+
+        if (behavior === Behaviour.SAFE && isInInventoryScreen && InventoryManager.isInventoryOpenServerSide
+            && pressed) {
+            network.sendCloseInventory()
+        }
+    }
+
+    /**
+     * Checks if the player is in the creative search field
+     */
+    private fun Screen.isInCreativeSearchField() =
+        this is CreativeModeInventoryScreen &&
+            CreativeModeInventoryScreen.selectedTab == CreativeModeTabs.searchTab()
+
+}

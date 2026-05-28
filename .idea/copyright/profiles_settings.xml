@@ -1,7 +1,7 @@
 <component name="CopyrightManager">
-  <settings default="LiquidBounce">
+  <settings default="GhostMenu">
     <module2copyright>
-      <element module="Project Files" copyright="LiquidBounce" />
+      <element module="Project Files" copyright="GhostMenu" />
     </module2copyright>
   </settings>
 </component>

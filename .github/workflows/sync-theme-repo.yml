@@ -1,23 +1,26 @@
-name: Sync LiquidBounce Theme Repository
+name: Sync Ghost Menu Theme Repository
 
 on:
   push:
     branches:
-      - nextgen
+      - master
     paths:
       - 'src-theme/**'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   sync-theme:
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout main repository
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
-        token: ${{ secrets.LIQUIDBOUNCE_PAT }}
+        token: ${{ secrets.GHOSTMENU_PAT }}
 
     - name: Check if src-theme directory exists
       run: |
@@ -29,10 +32,10 @@ jobs:
     - name: Setup theme repository
       run: |
         # Try to clone the existing repository, or create a new one
-        if git clone https://x-access-token:${{ secrets.LIQUIDBOUNCE_PAT }}@github.com/${{ github.repository_owner }}/liquidbounce-theme.git theme-repo 2>/dev/null; then
+        if git clone https://x-access-token:${{ secrets.GHOSTMENU_PAT }}@github.com/${{ github.repository_owner }}/ghostmenu-theme.git theme-repo 2>/dev/null; then
           echo "Existing repository cloned successfully"
           cd theme-repo
-          
+
           # Ensure we're on main branch (handle master -> main migration)
           if git branch -r | grep -q "origin/main"; then
             git checkout main 2>/dev/null || git checkout -b main
@@ -49,21 +52,21 @@ jobs:
           cd theme-repo
           git init
           git checkout -b main
-          
+
           # Set up remote
-          git remote add origin https://x-access-token:${{ secrets.LIQUIDBOUNCE_PAT }}@github.com/${{ github.repository_owner }}/liquidbounce-theme.git
+          git remote add origin https://x-access-token:${{ secrets.GHOSTMENU_PAT }}@github.com/${{ github.repository_owner }}/ghostmenu-theme.git
         fi
 
     - name: Copy theme files
       run: |
         cd theme-repo
-        
+
         # Remove all existing files (except .git)
         find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
-        
+
         # Copy new files
         cp -r ../src-theme/* .
-        
+
         # Copy hidden files if they exist
         if ls ../src-theme/.[!.]* 1> /dev/null 2>&1; then
           cp -r ../src-theme/.[!.]* .
@@ -78,25 +81,25 @@ jobs:
     - name: Commit and push changes
       run: |
         cd theme-repo
-        
+
         # Get the main repository commit info
         MAIN_COMMIT_SHA="${{ github.sha }}"
         MAIN_COMMIT_SHORT_SHA=$(echo "$MAIN_COMMIT_SHA" | cut -c1-7)
         MAIN_COMMIT_MSG=$(git -C ../ log -1 --pretty=format:"%s" $MAIN_COMMIT_SHA)
         MAIN_REPO_NAME="${{ github.repository }}"
         MAIN_REPO_URL="https://github.com/${{ github.repository }}"
-        
+
         # Create commit message with recognizable header
         COMMIT_MSG="sync: ${MAIN_REPO_NAME}@${MAIN_COMMIT_SHORT_SHA}
-        
+
         Source commit: ${MAIN_COMMIT_SHA}
         Source repository: ${MAIN_REPO_URL}
         Original commit message: ${MAIN_COMMIT_MSG}
-        
+
         Auto-synced on $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
-        
+
         git add .
-        
+
         # Only commit and push if there are changes or if this is the first commit
         if ! git diff --staged --quiet || [ ! -f .git/refs/heads/main ]; then
           git commit -m "$COMMIT_MSG"
@@ -111,4 +114,4 @@ jobs:
         echo "Theme repository sync completed!" >> $GITHUB_STEP_SUMMARY
         echo "- Source commit: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
         echo "- Files synced from: src-theme/" >> $GITHUB_STEP_SUMMARY
-        echo "- Target repository: ${{ github.repository_owner }}/liquidbounce-theme" >> $GITHUB_STEP_SUMMARY
+        echo "- Target repository: ${{ github.repository_owner }}/ghostmenu-theme" >> $GITHUB_STEP_SUMMARY

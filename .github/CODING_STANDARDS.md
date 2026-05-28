@@ -1,11 +1,11 @@
-# Project LiquidBounce Coding Standards
+# Ghost Menu Coding Standards
 
-We invite everyone to participate in the development of LiquidBounce by submitting pull requests and opening issues in
+We invite everyone to participate in the development of Ghost Menu by submitting pull requests and opening issues in
 this repository. However, we have to enforce certain standards to keep our code readable, consistent and easier to
 maintain.
 
 We kindly ask you to use [Kotlin](https://kotlinlang.org/) instead of Java for new code, if possible. In the long term,
-it is our goal to largely migrate LiquidBounce to Kotlin.
+it is our goal to largely migrate Ghost Menu to Kotlin.
 
 If you are adding Java code, make sure it uses the correct nullability marks
 and does not use legacy features from older versions of Java.
@@ -14,7 +14,7 @@ The following are common reasons for using Java:
 - The framework is designed for Java (such as `mixin`)
 - In some cases, Java code can achieve better readability or performance than Kotlin (if necessary, please describe in the PR)
 
-Contributors: https://github.com/CCBlueX/LiquidBounce/graphs/contributors
+Contributors: https://github.com/GluckGluckz/GhostMenu/graphs/contributors
 
 ## General
 
@@ -49,26 +49,26 @@ of the file:
 
 ```kotlin
 /*
- * This file is part of LiquidBounce (https://github.com/CCBlueX/LiquidBounce)
+ * This file is part of GhostMenu (https://github.com/GluckGluckz/GhostMenu)
  *
- * Copyright (c) 2015 - 2026 CCBlueX
+ * Copyright (c) 2015 - 2026 Ghost Menu
  *
- * LiquidBounce is free software: you can redistribute it and/or modify
+ * GhostMenu is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * LiquidBounce is distributed in the hope that it will be useful,
+ * GhostMenu is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
+ * along with GhostMenu. If not, see <https://www.gnu.org/licenses/>.
  */
 ```
 
-If you are using IntelliJ IDEA, this header will be automatically added when you create a new file ([Config](/.idea/copyright/LiquidBounce.xml)).
+If you are using IntelliJ IDEA, this header will be automatically added when you create a new file ([Config](/.idea/copyright/GhostMenu.xml)).
 
 ### Tags
 
@@ -93,13 +93,10 @@ Our naming of packages follows the following format:
 
 *Example:*
 
-* `net.ccbluex.liquidbounce`
+* `menu.ghost.ghostmenu`
 
-If your code is self-contained and not designed exclusively for LiquidBounce, we may allow you to include it in a
-separate package outside `net.ccbluex.liquidbounce`. Please note that we have to decide on a case by case basis.
-
-*Example:*
-`net.vitox` instead of `net.ccbluex`
+If your code is self-contained and not designed exclusively for Ghost Menu, we may allow you to include it in a
+separate package outside `menu.ghost.ghostmenu`. Please note that we have to decide on a case by case basis.
 
 Links:
 

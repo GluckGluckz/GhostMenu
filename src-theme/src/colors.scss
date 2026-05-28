@@ -4,7 +4,7 @@
     --text-color: #ffffff;
     --text-dimmed-color: #d3d3d3;
 
-    --accent-color: #4677ff;
+    --accent-color: #9d4edd;
     --accent-hover-color: color-mix(in srgb, var(--accent-color) 82%, black);
     --accent-subtle-background-color: color-mix(in srgb, var(--accent-color) 12%, transparent);
 
@@ -259,23 +259,23 @@
     --tooltip-text-color: var(--text-color);
 
     --animated-logo-banner-start-color: var(--accent-color);
-    --animated-logo-banner-middle-color: var(--error-color);
+    --animated-logo-banner-middle-color: #c77dff;
     --animated-logo-banner-end-color: var(--accent-color);
-    --animated-logo-text-start-color: #dbe6ff;
-    --animated-logo-text-middle-color: #ffd4cf;
-    --animated-logo-text-end-color: #dbe6ff;
+    --animated-logo-text-start-color: #e9d5ff;
+    --animated-logo-text-middle-color: #f3e8ff;
+    --animated-logo-text-end-color: #e9d5ff;
     --animated-logo-foreground-color: var(--text-color);
     --animated-logo-divider-color: var(--text-color);
     --animated-logo-anniversary-highlight-color: var(--warning-color);
     --animated-logo-glow-primary-color: color-mix(in srgb, var(--accent-color) 22%, transparent);
     --animated-logo-glow-secondary-color: color-mix(in srgb, var(--error-color) 12%, transparent);
 
-    --confetti-color-1: #4677ff;
-    --confetti-color-2: #fc4130;
-    --confetti-color-3: #67d24a;
-    --confetti-color-4: #ffd166;
+    --confetti-color-1: #9d4edd;
+    --confetti-color-2: #c77dff;
+    --confetti-color-3: #e0aaff;
+    --confetti-color-4: #d4b8ff;
     --confetti-color-5: #ffffff;
-    --confetti-color-6: #8ad9ff;
-    --confetti-color-7: #ff8fab;
+    --confetti-color-6: #b8a9ff;
+    --confetti-color-7: #f0d9ff;
     --confetti-shadow-color: rgba(255, 255, 255, 0.12);
 }

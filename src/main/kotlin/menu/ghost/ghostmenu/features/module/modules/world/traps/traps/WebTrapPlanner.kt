@@ -1,0 +1,139 @@
+/*
+ * This file is part of Ghost Menu (https://github.com/GluckGluckz/GhostMenu)
+ *
+ * Copyright (c) 2015 - 2026 Ghost Menu Team
+ *
+ * Ghost Menu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Ghost Menu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Ghost Menu. If not, see <https://www.gnu.org/licenses/>.
+ */
+package menu.ghost.ghostmenu.features.module.modules.world.traps.traps
+
+import net.ccbluex.fastutil.referenceSetOf
+import menu.ghost.ghostmenu.event.EventListener
+import menu.ghost.ghostmenu.features.module.modules.world.traps.BlockChangeInfo
+import menu.ghost.ghostmenu.features.module.modules.world.traps.BlockChangeIntent
+import menu.ghost.ghostmenu.features.module.modules.world.traps.IntentTiming
+import menu.ghost.ghostmenu.features.module.modules.world.traps.ModuleAutoTrap.targetTracker
+import menu.ghost.ghostmenu.utils.block.state
+import menu.ghost.ghostmenu.utils.block.targetfinding.BlockOffsetOptions
+import menu.ghost.ghostmenu.utils.block.targetfinding.BlockPlacementTarget
+import menu.ghost.ghostmenu.utils.block.targetfinding.BlockPlacementTargetFindingOptions
+import menu.ghost.ghostmenu.utils.block.targetfinding.FaceHandlingOptions
+import menu.ghost.ghostmenu.utils.block.targetfinding.NearestRotationTargetPositionFactory
+import menu.ghost.ghostmenu.utils.block.targetfinding.PlayerLocationOnPlacement
+import menu.ghost.ghostmenu.utils.block.targetfinding.PositionFactoryConfiguration
+import menu.ghost.ghostmenu.utils.block.targetfinding.findBestBlockPlacementTarget
+import menu.ghost.ghostmenu.utils.entity.lastPos
+import menu.ghost.ghostmenu.utils.inventory.HotbarItemSlot
+import menu.ghost.ghostmenu.utils.math.toBlockPos
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.Pose
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.HitResult
+import net.minecraft.world.phys.Vec3
+
+class WebTrapPlanner(parent: EventListener) : TrapPlanner<WebTrapPlanner.WebIntentData>(
+    parent,
+    "AutoWeb",
+    true
+) {
+
+    override val trapItems: Set<Item> = referenceSetOf(Items.COBWEB)
+    override val trapWorthyBlocks: Set<Block> = referenceSetOf(Blocks.COBWEB)
+
+    override fun plan(enemies: List<LivingEntity>): BlockChangeIntent<WebIntentData>? {
+        val slot = findSlotForTrap() ?: return null
+
+        for (target in enemies) {
+            val targetPos = TrapPlayerSimulation.findPosForTrap(
+                target, isTargetLocked = targetTracker.target == target
+            ) ?: continue
+
+            val placementTarget = generatePlacementInfo(targetPos, target, slot) ?: continue
+
+            targetTracker.target = target
+            return BlockChangeIntent(
+                BlockChangeInfo.PlaceBlock(placementTarget),
+                slot,
+                IntentTiming.NEXT_PROPITIOUS_MOMENT,
+                WebIntentData(target, target.getDimensions(Pose.STANDING).makeBoundingBox(targetPos)),
+                this
+            )
+        }
+
+        return null
+    }
+
+    private fun generatePlacementInfo(
+        targetPos: Vec3,
+        target: LivingEntity,
+        slot: HotbarItemSlot,
+    ): BlockPlacementTarget? {
+        val blockPos = targetPos.toBlockPos()
+
+        if (blockPos.state?.block in trapWorthyBlocks) {
+            return null
+        }
+
+        val offsetsForTargets = findOffsetsForTarget(
+            targetPos,
+            target.getDimensions(Pose.STANDING),
+            target.position().subtract(target.lastPos),
+            slot.itemStack.item == Items.COBWEB
+        )
+        val placementLocation = PlayerLocationOnPlacement(position = player.position())
+
+        val options = BlockPlacementTargetFindingOptions(
+            BlockOffsetOptions(
+                offsetsForTargets,
+                targetOverlapComparator(blockPos, offsetsForTargets, placementLocation.eyePos),
+            ),
+            FaceHandlingOptions(
+                NearestRotationTargetPositionFactory(PositionFactoryConfiguration(placementLocation.eyePos, 0.5))
+            ),
+            stackToPlaceWith = slot.itemStack,
+            placementLocation,
+        )
+
+        return findBestBlockPlacementTarget(blockPos, options)
+    }
+
+    override fun validate(plan: BlockChangeIntent<WebIntentData>, raycast: BlockHitResult): Boolean {
+        if (raycast.type != HitResult.Type.BLOCK) {
+            return false
+        }
+
+        val actualPos = raycast.blockPos.offset(raycast.direction.unitVec3i)
+
+        if (!AABB(actualPos).intersects(plan.planningInfo.targetBB)) {
+            return false
+        }
+
+        return plan.slot.itemStack.item in trapItems
+    }
+
+    override fun onIntentFulfilled(intent: BlockChangeIntent<WebIntentData>) {
+        targetTracker.target = intent.planningInfo.target
+    }
+
+    class WebIntentData(
+        val target: LivingEntity,
+        val targetBB: AABB
+    )
+
+}

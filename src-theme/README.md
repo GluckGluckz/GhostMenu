@@ -1,17 +1,17 @@
-# LiquidBounce Default Theme
+# Ghost Menu Default Theme
 
-This repository contains the source code for the LiquidBounce Default Theme, built using [Svelte](https://svelte.dev/). 
-It is intended for development, customization, and distribution through the LiquidBounce theme system and marketplace.
+This repository contains the source code for the Ghost Menu Default Theme, built using [Svelte](https://svelte.dev/). 
+It is intended for development, customization, and distribution through the Ghost Menu theme system and marketplace.
 
 ---
 
 ## Getting Started with a Custom Theme
 
-If you want to create your own LiquidBounce theme, the recommended starting point is to **fork the official default theme repository**:
+If you want to create your own Ghost Menu theme, the recommended starting point is to **fork the official default theme repository**:
 
-https://github.com/CCBlueX/LiquidBounce-Theme
+https://github.com/GluckGluckz/GhostMenu
 
-Forking this repository gives you a fully working baseline with proper project structure, build configuration, and marketplace integration already set up. From there, you can modify the UI, styles, and components to create your own custom theme while staying compatible with LiquidBounce’s theming system.
+Forking this repository gives you a fully working baseline with proper project structure, build configuration, and marketplace integration already set up. From there, you can modify the UI, styles, and components to create your own custom theme while staying compatible with Ghost Menu's theming system.
 
 ---
 
@@ -31,9 +31,9 @@ Ensure the following software is installed before proceeding:
     npm install
     ```
 
-2. **Launch LiquidBounce**
+2. **Launch Ghost Menu**
 
-    Start the LiquidBounce client before running the development server.
+    Start the Ghost Menu client before running the development server.
 
 3. **Start the development server**
 
@@ -76,7 +76,7 @@ Follow these steps to create a production-ready build of the theme.
 
 3. **Deploy to the themes directory**
 
-    - Copy the entire dist directory into your LiquidBounce themes directory
+    - Copy the entire dist directory into your Ghost Menu themes directory
 
     - You can open the themes directory by running:
    
@@ -94,17 +94,17 @@ Follow these steps to create a production-ready build of the theme.
 
 ## Marketplace Publishing
 
-To publish the theme to the LiquidBounce Marketplace, complete the following steps.
+To publish the theme to the Ghost Menu Marketplace, complete the following steps.
 
 1. **Generate an API token**
 
-    - Visit: https://liquidbounce.net/account
+    - Visit: https://ghost.menu/account
 
     - Generate an API token from your account settings
 
 2. **Obtain the marketplace item ID**
 
-    - Navigate to: https://liquidbounce.net/marketplace
+    - Navigate to: https://ghost.menu/marketplace
 
     - Open your marketplace item page
 

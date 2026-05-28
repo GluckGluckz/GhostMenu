@@ -72,7 +72,7 @@
 
     // The amount of times the server list has been sorted.
     // It is only used in the key-block below to cause a full re-render after the server have been sorted.
-    // This is necessary because LiquidBounce references servers by their index (the id).
+    // This is necessary because Ghost Menu references servers by their index (the id).
     // The id does not change when the element is being sorted.
     // I'm not keying on 'servers' because I don't want to re-render the entire list every time a ping event is received.
     // This is a hack and there should be a better solution.

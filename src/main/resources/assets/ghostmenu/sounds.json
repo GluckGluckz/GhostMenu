@@ -1,0 +1,86 @@
+{
+  "bonk": {
+    "sounds": ["ghostmenu:bonk"]
+  },
+  "click": {
+    "sounds": ["ghostmenu:click/click-1", "ghostmenu:click/click-2", "ghostmenu:click/click-3"]
+  },
+  "pop": {
+    "sounds": ["ghostmenu:pop"]
+  },
+  "uwu": {
+    "sounds": ["ghostmenu:uwu"]
+  },
+  "nya": {
+    "sounds": ["ghostmenu:nya"]
+  },
+  "tung": {
+    "sounds": ["ghostmenu:tung"]
+  },
+  "meow": {
+    "sounds": ["ghostmenu:meow"]
+  },
+  "boykisser-1": {
+    "sounds": ["ghostmenu:boykisser/boykisser-1"]
+  },
+  "boykisser-2": {
+    "sounds": ["ghostmenu:boykisser/boykisser-2"]
+  },
+  "boykisser-3": {
+    "sounds": ["ghostmenu:boykisser/boykisser-3"]
+  },
+  "boykisser-4": {
+    "sounds": ["ghostmenu:boykisser/boykisser-4"]
+  },
+  "boykisser-5": {
+    "sounds": ["ghostmenu:boykisser/boykisser-5"]
+  },
+  "boykisser-6": {
+    "sounds": ["ghostmenu:boykisser/boykisser-6"]
+  },
+  "click-1": {
+    "sounds": ["ghostmenu:click/click-1"]
+  },
+  "click-2": {
+    "sounds": ["ghostmenu:click/click-2"]
+  },
+  "click-3": {
+    "sounds": ["ghostmenu:click/click-3"]
+  },
+  "moan-1": {
+    "sounds": ["ghostmenu:moan/moan-1"]
+  },
+  "moan-2": {
+    "sounds": ["ghostmenu:moan/moan-2"]
+  },
+  "moan-3": {
+    "sounds": ["ghostmenu:moan/moan-3"]
+  },
+  "moan-4": {
+    "sounds": ["ghostmenu:moan/moan-4"]
+  },
+  "bring": {
+    "sounds": ["ghostmenu:bring"]
+  },
+  "glass-1": {
+    "sounds": ["ghostmenu:glass/glass-1"]
+  },
+  "glass-2": {
+    "sounds": ["ghostmenu:glass/glass-2"]
+  },
+  "glass-3": {
+    "sounds": ["ghostmenu:glass/glass-3"]
+  },
+  "soft": {
+    "sounds": ["ghostmenu:soft"]
+  },
+  "magicsquash": {
+    "sounds": ["ghostmenu:magic_squash"]
+  },
+  "magic_squash": {
+    "sounds": ["ghostmenu:magic_squash"]
+  },
+  "squash": {
+    "sounds": ["ghostmenu:squash"]
+  }
+}
